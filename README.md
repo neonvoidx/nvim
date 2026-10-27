@@ -148,7 +148,7 @@ A small selection. Everything else shows up under which-key after the leader.
 | `<leader>gpi` | picker over every issue and PR referenced in the workspace |
 | `<leader>gpR` `<leader>gpt` `<leader>gpc` | refresh, toggle, clear cache |
 | `<leader>u…` | toggle spell, wrap, line numbers, diagnostics, treesitter, indent, dim, inlay hints, zen |
-| `<C-h/j/k/l>` | move between splits and kitty panes |
+| `<C-h/j/k/l>` | move between Neovim splits and Zellij panes |
 | `<C-S-h/j/k/l>` | resize the split |
 | `<A-j>` `<A-k>` | move the current line or selection down or up |
 
