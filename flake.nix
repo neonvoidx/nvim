@@ -19,9 +19,13 @@
     nvf.url = "github:notashelf/nvf";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
-    # The nixpkgs package with this name is a different, archived plugin.
-    zellij-nvim = {
-      url = "github:hjetmundsen/zellij.nvim/1c29af287bee1190c72cc41d084f2ac2488b4e9d";
+    # nvf pins smart-splits v2.1.0 via npins; backend-kitty needs v3.
+    smart-splits-nvim = {
+      url = "github:smart-splits-nvim/smart-splits.nvim?ref=v3.0.0";
+      flake = false;
+    };
+    backend-kitty = {
+      url = "github:smart-splits-nvim/backend-kitty";
       flake = false;
     };
 
@@ -111,10 +115,18 @@
             ''
           );
           userPlugins = {
-            zellij-nvim = pkgs.vimUtils.buildVimPlugin {
-              pname = "zellij-nvim";
-              version = "unstable-${inputs.zellij-nvim.shortRev}";
-              src = inputs.zellij-nvim;
+            # smart-splits v3 (nvf's npins pin is v2.1.0, which predates the
+            # backend plugin architecture). pname must match the
+            # vim.lazy.plugins attr key.
+            smart-splits = pkgs.vimUtils.buildVimPlugin {
+              pname = "smart-splits";
+              version = "3.0.0";
+              src = inputs.smart-splits-nvim;
+            };
+            smart-splits-backend-kitty = pkgs.vimUtils.buildVimPlugin {
+              pname = "smart-splits-backend-kitty";
+              version = "unstable-2026-09-24";
+              src = inputs.backend-kitty;
             };
             eldritch-nvim = pkgs.vimUtils.buildVimPlugin {
               name = "eldritch.nvim";

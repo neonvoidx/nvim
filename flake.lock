@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "backend-kitty": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794611166,
+        "narHash": "sha256-4il8+Rjy1pDCFYuke/LG11YnmarhVgiw/Ves81JWXvQ=",
+        "owner": "smart-splits-nvim",
+        "repo": "backend-kitty",
+        "rev": "3d2a42abbe7545b406757f8a303813e49dc0449a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "smart-splits-nvim",
+        "repo": "backend-kitty",
+        "type": "github"
+      }
+    },
     "eldritch-nvim": {
       "flake": false,
       "locked": {
@@ -37,11 +53,11 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
-        "lastModified": 1790898470,
-        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
+        "lastModified": 1793576659,
+        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
+        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
         "type": "github"
       },
       "original": {
@@ -99,11 +115,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1791456040,
-        "narHash": "sha256-H83yz/do+hjOO0uujHyH8RgtIQP2v7Mw+cLwcZK/xKc=",
+        "lastModified": 1794537146,
+        "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "e7439b6b14ad3cc35d05608ebca9bce01a25f5f8",
+        "rev": "d5cc6833999746cffdfe0598f7bc801a57b887a9",
         "type": "github"
       },
       "original": {
@@ -115,11 +131,11 @@
     },
     "nixpkgs-lib": {
       "locked": {
-        "lastModified": 1790477367,
-        "narHash": "sha256-oujbxmVKDhci2E4EM3KyAbRUgp5/IsCoiA/LfEF7OOk=",
+        "lastModified": 1793504054,
+        "narHash": "sha256-ThkfL3D/FhCiZFc9+3BtxwuMmpuK+/bGtXCSo1+yVew=",
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
-        "rev": "f7cd230690d9fc982d06129f9189b101fddcfa3b",
+        "rev": "7851ba61fd862b277cb6a9cef37394bc18bb94e4",
         "type": "github"
       },
       "original": {
@@ -148,11 +164,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1791488733,
-        "narHash": "sha256-9rIjqnq43mKaiUCv0DBe8H0HFZQue0fADosuJxemoaU=",
+        "lastModified": 1794522644,
+        "narHash": "sha256-EOYKot/+xy+p+5cd3+1EeR7nz1FevIkxC/Hs6TbndWg=",
         "owner": "notashelf",
         "repo": "nvf",
-        "rev": "01d245e20e19c9e283fce3b0db8719c2a6bba5f5",
+        "rev": "d38e36c2513337b56a3b16af268c7a3f2d33de7a",
         "type": "github"
       },
       "original": {
@@ -179,6 +195,7 @@
     },
     "root": {
       "inputs": {
+        "backend-kitty": "backend-kitty",
         "eldritch-nvim": "eldritch-nvim",
         "flake-parts": "flake-parts",
         "milli-nvim": "milli-nvim",
@@ -186,23 +203,23 @@
         "nixpkgs": "nixpkgs",
         "nvf": "nvf",
         "resolved-nvim": "resolved-nvim",
-        "zellij-nvim": "zellij-nvim"
+        "smart-splits-nvim": "smart-splits-nvim"
       }
     },
-    "zellij-nvim": {
+    "smart-splits-nvim": {
       "flake": false,
       "locked": {
-        "lastModified": 1779991371,
-        "narHash": "sha256-x5SdYWvXSZc8bcElNWTNMSn9jbZ60Gnxri9MKxV9Qw8=",
-        "owner": "hjetmundsen",
-        "repo": "zellij.nvim",
-        "rev": "1c29af287bee1190c72cc41d084f2ac2488b4e9d",
+        "lastModified": 1791465635,
+        "narHash": "sha256-IWkFxNGmxwHx9KFg9z9EnWhy3yp+kNMXKDmB0Qhxuic=",
+        "owner": "smart-splits-nvim",
+        "repo": "smart-splits.nvim",
+        "rev": "5fd4fe53c2df2009e689f61511e3c474a9eccbaf",
         "type": "github"
       },
       "original": {
-        "owner": "hjetmundsen",
-        "repo": "zellij.nvim",
-        "rev": "1c29af287bee1190c72cc41d084f2ac2488b4e9d",
+        "owner": "smart-splits-nvim",
+        "ref": "v3.0.0",
+        "repo": "smart-splits.nvim",
         "type": "github"
       }
     }

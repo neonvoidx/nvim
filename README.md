@@ -51,7 +51,7 @@ stylua.toml    Lua formatting, used for snippet edits
 
 ## Plugins
 
-Most plugins come from nixpkgs. A handful are built from flake inputs in `flake.nix`: eldritch, resolved, milli, the milli splash data, and hjetmundsen/zellij.nvim (the nixpkgs package names a different plugin).
+Most plugins come from nixpkgs. A handful are built from flake inputs in `flake.nix`: eldritch, resolved, milli, the milli splash data, and smart-splits v3, and its Kitty backend.
 
 ### Appearance
 
@@ -92,7 +92,7 @@ Treesitter uses every grammar from nixpkgs, with [treesitter-context](https://gi
 - [nvim-scissors](https://github.com/chrisgrieser/nvim-scissors): edit the snippets in `snippets/`
 - [persistence.nvim](https://github.com/folke/persistence.nvim): per directory sessions
 - [nvim-ufo](https://github.com/kevinhwang91/nvim-ufo): folding, with a line count in the fold text
-- [zellij.nvim](https://github.com/hjetmundsen/zellij.nvim): `<C-h/j/k/l>` between Neovim windows and Zellij panes with `zellij-autolock`
+- [smart-splits.nvim](https://github.com/smart-splits-nvim/smart-splits.nvim) with [backend-kitty](https://github.com/smart-splits-nvim/backend-kitty): `<C-h/j/k/l>` between Neovim and Kitty splits; `<C-S-h/j/k/l>` to resize
 
 ### Formatting and linting
 
@@ -148,7 +148,7 @@ A small selection. Everything else shows up under which-key after the leader.
 | `<leader>gpi` | picker over every issue and PR referenced in the workspace |
 | `<leader>gpR` `<leader>gpt` `<leader>gpc` | refresh, toggle, clear cache |
 | `<leader>u…` | toggle spell, wrap, line numbers, diagnostics, treesitter, indent, dim, inlay hints, zen |
-| `<C-h/j/k/l>` | move between Neovim splits and Zellij panes |
+| `<C-h/j/k/l>` | move between Neovim and Kitty splits |
 | `<C-S-h/j/k/l>` | resize the split |
 | `<A-j>` `<A-k>` | move the current line or selection down or up |
 
