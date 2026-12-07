@@ -1,17 +1,6 @@
 {
   description = "nvim-min: minimal Neovim 0.13 config — vim.pack manages plugins, Nix provides the environment";
 
-  nixConfig = {
-    substituters = [
-      "https://cache.nixos.org"
-      "https://nix-community.cachix.org"
-    ];
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CXWu8KFDWJjkLh9eU="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     neovim = {
@@ -31,6 +20,7 @@
       systems = [
         "x86_64-linux"
         "aarch64-linux"
+        "aarch64-darwin"
       ];
       perSystem = f: nixpkgs.lib.genAttrs systems (system: f system);
     in
@@ -43,6 +33,7 @@
             config.allowUnfree = true;
           };
           lib = pkgs.lib;
+          inherit (pkgs.stdenv.hostPlatform) isLinux;
 
           # Neovim 0.13 (master): nixpkgs unstable only carries 0.12.x.
           neovim013 = pkgs.neovim-unwrapped.overrideAttrs (old: {
@@ -56,10 +47,12 @@
             doInstallCheck = false;
             # 0.13 renamed the desktop entry to org.neovim.nvim.desktop, but
             # nixpkgs' wrapper still `rm`s nvim.desktop and substitutes from it.
-            postInstall = (old.postInstall or "") + ''
-              mkdir -p $out/share/applications
-              cp $out/share/applications/org.neovim.nvim.desktop $out/share/applications/nvim.desktop
-            '';
+            postInstall =
+              (old.postInstall or "")
+              + lib.optionalString isLinux ''
+                mkdir -p $out/share/applications
+                cp $out/share/applications/org.neovim.nvim.desktop $out/share/applications/nvim.desktop
+              '';
           });
 
           # Every nvim-treesitter grammar + query, prebuilt for native 0.13
@@ -110,10 +103,6 @@
             fd
             ripgrep
             git
-
-            # Clipboard helpers (Wayland/X11)
-            wl-clipboard
-            xclip
           ];
 
           nvim = pkgs.wrapNeovim neovim013 {

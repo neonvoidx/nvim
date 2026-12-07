@@ -41,7 +41,7 @@ vim.lsp.config("lua_language_server", {
 
 -- TypeScript / JavaScript
 vim.lsp.config("vtsls", {
-	cmd = { "vtsls" },
+	cmd = { "vtsls", "--stdio" },
 	filetypes = {
 		"typescript",
 		"typescriptreact",
@@ -220,8 +220,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "<leader>cs", vim.lsp.buf.document_symbol, e("Document symbols"))
 		map("n", "<leader>cS", vim.lsp.buf.workspace_symbol, e("Workspace symbols"))
 		map("n", "<leader>li", "<cmd>checkhealth lsp<cr>", e("LSP Info"))
-		map("n", "<leader>ll", "<cmd>lua vim.cmd('e '..vim.lsp.get_log_path())<cr>", e("LSP Logs"))
-		map("n", "<leader>lr", "<cmd>LspRestart<cr>", e("LSP Restart"))
+		map("n", "<leader>lr", "<cmd>lsp restart<cr>", e("LSP Restart"))
 		map("n", "<leader>lI", function()
 			local enabled = not vim.lsp.inlay_hint.is_enabled({})
 			vim.lsp.inlay_hint.enable(enabled)

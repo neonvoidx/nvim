@@ -107,13 +107,23 @@ map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
 map("n", "<leader>uI", "<cmd>InspectTree<cr>", { desc = "Inspect Tree" })
 map("n", "<leader>nm", "<cmd>message<cr>", { desc = "Message history" })
 
+-- Native logs
+map("n", "<leader>ll", "<cmd>log lsp<cr>", { desc = "LSP log" })
+map("n", "<leader>ln", "<cmd>log nvim<cr>", { desc = "Neovim log" })
+map("n", "<leader>lp", "<cmd>log nvim-pack<cr>", { desc = "Plugin log" })
+
+-- Preserve Smart Splits' Ctrl+L while keeping native multicursor clear and restore.
+local multicursors = vim.api.nvim_create_namespace("nvim.multicursor")
+map("n", "<leader>mc", function()
+	vim.api.nvim_buf_clear_namespace(0, multicursors, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- Esc-to-Insert key remaps
 local esc_modes = { "i", "n", "v", "x", "o", "t", "s", "c", "l" }
 map(esc_modes, "<Insert>", "<Esc>")
 
 -- Unbind nuisance keys
 map(esc_modes, "<F1>", "<Nop>")
-map(esc_modes, "<C-LeftMouse>", "<Nop>")
 map("n", "<C-t>", "<Nop>")
 
 -- Black-hole delete / change
@@ -141,6 +151,14 @@ map("n", "<leader>xx", function()
 	end
 	vim.diagnostic.setloclist({ open = true })
 end, { desc = "Buffer diagnostics" })
+
+map("n", "<leader>xv", function()
+	local wrapped = vim.diagnostic.config().virtual_lines ~= false
+	vim.diagnostic.config({
+		virtual_lines = not wrapped and { current_line = true, overflow = "wrap" } or false,
+		virtual_text = wrapped,
+	})
+end, { desc = "Toggle wrapped diagnostics" })
 
 -- Rename (global entry point; LspAttach also adds a buffer-local mapping)
 map("n", "<leader>cr", function()

@@ -48,6 +48,7 @@ local function apply_highlights()
 	set(0, "NvimMinStlModeVisual", { fg = c.bg, bg = c.magenta, bold = true })
 	set(0, "NvimMinStlModeReplace", { fg = c.bg, bg = c.red, bold = true })
 	set(0, "NvimMinStlModeCommand", { fg = c.bg, bg = c.orange, bold = true })
+	set(0, "NvimMinStlRecording", { fg = c.red, bg = c.bg, bold = true })
 
 	-- Solid blocks (no pills)
 	-- Segment blocks should use theme background (`bg`) per preference.
@@ -255,6 +256,10 @@ function M.render()
 	local md = mode_data()
 	local left = {}
 	table.insert(left, block(md.hl, md.letter))
+	local register = vim.fn.reg_recording()
+	if register ~= "" then
+		table.insert(left, block("NvimMinStlRecording", "REC @" .. esc(register)))
+	end
 
 	local branch = git_branch(bufnr)
 	if type(branch) == "string" and branch ~= "" then
@@ -291,6 +296,13 @@ function M.setup()
 	vim.api.nvim_create_autocmd("VimEnter", {
 		group = augroup,
 		callback = apply_highlights,
+	})
+	vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+		group = augroup,
+		-- RecordingLeave fires before reg_recording() is cleared.
+		callback = vim.schedule_wrap(function()
+			vim.cmd.redrawstatus()
+		end),
 	})
 end
 

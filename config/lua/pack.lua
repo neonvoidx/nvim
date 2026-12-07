@@ -21,9 +21,8 @@ add({
 	-- dependencies
 	{ src = "https://github.com/nvim-lua/plenary.nvim" },
 	{ src = "https://github.com/tpope/vim-repeat" },
-	{ src = "https://github.com/kevinhwang91/promise-async" },
 	-- editing / motion / mini
-	{ src = "https://github.com/echasnovski/mini.nvim" },
+	{ src = "https://github.com/echasnovski/mini.nvim", version = "v0.18.0" },
 	{ src = "https://github.com/gbprod/yanky.nvim" },
 	-- formatting / linting
 	{ src = "https://github.com/stevearc/conform.nvim" },
@@ -32,8 +31,6 @@ add({
 	{ src = "https://github.com/nacro90/numb.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim" },
 	{ src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
-	-- buffers / git
-	{ src = "https://github.com/kevinhwang91/nvim-ufo" },
 	-- navigation / file management
 	{ src = "https://github.com/smart-splits-nvim/smart-splits.nvim" },
 	{ src = "https://github.com/mikavilpas/yazi.nvim" },
