@@ -32,5 +32,6 @@ add({
 	{ src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
 	-- navigation / file management
 	{ src = "https://github.com/smart-splits-nvim/smart-splits.nvim" },
+	{ src = "https://github.com/smart-splits-nvim/backend-kitty" },
 	{ src = "https://github.com/mikavilpas/yazi.nvim" },
 })

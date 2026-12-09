@@ -183,6 +183,52 @@ mini_pick.setup({
 
 require("mini.extra").setup() -- registers extra pickers into :Pick
 
+local function match_files(paths, inds, query)
+	if #query == 0 then
+		return mini_pick.default_match(paths, inds, query)
+	end
+
+	-- Filter on full paths, then rank the matches that also match by filename first.
+	coroutine.wrap(function()
+		local querytick = mini_pick.get_querytick()
+		local match_opts = { sync = true }
+		local path_matches = mini_pick.default_match(paths, inds, query, match_opts)
+		if not path_matches then
+			return
+		end
+
+		local names, name_inds = {}, {}
+		for index, path_ind in ipairs(path_matches) do
+			names[index] = vim.fs.basename(paths[path_ind])
+			name_inds[index] = index
+		end
+		local name_matches = mini_pick.default_match(names, name_inds, query, match_opts)
+		if not name_matches or mini_pick.get_querytick() ~= querytick then
+			return
+		end
+
+		local ranked, matched_by_name = {}, {}
+		for _, name_ind in ipairs(name_matches) do
+			local path_ind = path_matches[name_ind]
+			ranked[#ranked + 1] = path_ind
+			matched_by_name[path_ind] = true
+		end
+		for _, path_ind in ipairs(path_matches) do
+			if not matched_by_name[path_ind] then
+				ranked[#ranked + 1] = path_ind
+			end
+		end
+		mini_pick.set_picker_match_inds(ranked)
+	end)()
+end
+
+local function pick_files(local_opts)
+	return mini_pick.builtin.files(local_opts, {
+		source = { cwd = local_opts and local_opts.cwd, match = match_files },
+	})
+end
+mini_pick.registry.files = pick_files
+
 -- Refresh the preview when MiniPick renders matches, including async grep results.
 vim.api.nvim_create_autocmd("User", {
 	group = vim.api.nvim_create_augroup("nvim_min_pick_preview", { clear = true }),
@@ -266,10 +312,6 @@ do
 	local pick = require("mini.pick").builtin
 	local extra = require("mini.extra").pickers
 
-	local function pick_files()
-		pick.files({ cwd = vim.uv.cwd() })
-	end
-
 	local function pick_buffers_pinned()
 		local buffers_output = vim.api.nvim_exec("buffers", true)
 		local pins = type(vim.g.pinned_buffers) == "table" and vim.g.pinned_buffers or {}
@@ -316,7 +358,7 @@ do
 	map("n", "<leader>f", pick_files, { desc = "Find Files" })
 	map("n", "<leader>ff", pick_files, { desc = "Find Files" })
 	map("n", "<leader>fc", function()
-		pick.files({ cwd = vim.fn.stdpath("config") })
+		pick_files({ cwd = vim.fn.stdpath("config") })
 	end, { desc = "Find Config File" })
 	map("n", "<leader>'", pick_buffers_pinned, { desc = "Buffers" })
 	map("n", "<leader>fb", pick_buffers_pinned, { desc = "Buffers" })

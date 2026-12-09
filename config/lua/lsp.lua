@@ -196,10 +196,19 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 	end,
 })
 
--- LspAttach keymaps (ported from ~/nvim)
+-- Buffer-local LSP setup.
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLspConfig", {}),
 	callback = function(ev)
+		local client = vim.lsp.get_client_by_id(ev.data.client_id)
+		if client and client:supports_method("textDocument/completion", ev.buf) then
+			-- Complete keywords through omnifunc and handle the server's trigger characters.
+			vim.api.nvim_buf_call(ev.buf, function()
+				vim.opt_local.complete:prepend("o")
+			end)
+			vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+		end
+
 		local map = vim.keymap.set
 		local opts = { buffer = ev.buf }
 		local e = function(desc)

@@ -2,15 +2,21 @@
 local map = vim.keymap.set
 
 -- ── smart-splits ──────────────────────────────────────────────────────
-require("smart-splits").setup({})
-map("n", "<C-h>", require("smart-splits").move_cursor_left)
-map("n", "<C-j>", require("smart-splits").move_cursor_down)
-map("n", "<C-k>", require("smart-splits").move_cursor_up)
-map("n", "<C-l>", require("smart-splits").move_cursor_right)
-map("n", "<C-S-h>", require("smart-splits").resize_left)
-map("n", "<C-S-j>", require("smart-splits").resize_down)
-map("n", "<C-S-k>", require("smart-splits").resize_up)
-map("n", "<C-S-l>", require("smart-splits").resize_right)
+local splits = require("smart-splits")
+splits.setup({
+	mux = {
+		backend = "smart-splits-backend-kitty",
+		warn_if_unusable = vim.env.KITTY_LISTEN_ON ~= nil,
+	},
+})
+map("n", "<C-h>", splits.move_cursor_left)
+map("n", "<C-j>", splits.move_cursor_down)
+map("n", "<C-k>", splits.move_cursor_up)
+map("n", "<C-l>", splits.move_cursor_right)
+map("n", "<C-S-h>", splits.resize_left)
+map("n", "<C-S-j>", splits.resize_down)
+map("n", "<C-S-k>", splits.resize_up)
+map("n", "<C-S-l>", splits.resize_right)
 
 -- ── yazi ──────────────────────────────────────────────────────────────
 -- Let Yazi handle local directories and keep netrw available for remote paths.
