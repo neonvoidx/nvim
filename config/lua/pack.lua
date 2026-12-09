@@ -20,7 +20,6 @@ add({
 	{ src = "https://github.com/eldritch-theme/eldritch.nvim" },
 	-- dependencies
 	{ src = "https://github.com/nvim-lua/plenary.nvim" },
-	{ src = "https://github.com/tpope/vim-repeat" },
 	-- editing / motion / mini
 	{ src = "https://github.com/echasnovski/mini.nvim", version = "v0.18.0" },
 	{ src = "https://github.com/gbprod/yanky.nvim" },

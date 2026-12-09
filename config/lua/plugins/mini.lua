@@ -3,9 +3,30 @@
 -- Icons: used by mini.pick/tabline/etc.
 require("mini.icons").setup()
 
--- mini.starter --
-require("mini.starter").setup({
-	autoopen = true,
+local starter = require("mini.starter")
+starter.setup({
+	header = function()
+		return vim.fn.fnamemodify(vim.fn.getcwd(), ":~")
+	end,
+	items = {
+		{ name = "Find files", action = "Pick files", section = "Find" },
+		{ name = "Search text", action = "Pick grep_live", section = "Find" },
+		starter.sections.recent_files(5, false, false),
+		starter.sections.builtin_actions(),
+	},
+	footer = "j/k move  ·  Enter open",
+})
+vim.api.nvim_create_autocmd("User", {
+	group = vim.api.nvim_create_augroup("nvim_min_starter", { clear = true }),
+	pattern = "MiniStarterOpened",
+	callback = function()
+		vim.keymap.set("n", "j", function()
+			starter.update_current_item("next")
+		end, { buffer = true, desc = "Next Starter item" })
+		vim.keymap.set("n", "k", function()
+			starter.update_current_item("prev")
+		end, { buffer = true, desc = "Previous Starter item" })
+	end,
 })
 
 -- ── mini.pairs ────────────────────────────────────────────────────────
@@ -27,16 +48,25 @@ require("mini.surround").setup({
 })
 
 -- ── mini.jump2d (flash replacement) ───────────────────────────────────
-require("mini.jump2d").setup({
-	mappings = { start_jumping = "" }, -- we'll provide our own `s`/`S` maps
+local jump2d = require("mini.jump2d")
+jump2d.setup({
+	labels = "asdfghjklqwertyuiopzxcvbnm",
+	view = { dim = true, n_steps_ahead = 1 },
+	mappings = { start_jumping = "" },
 })
 
 vim.keymap.set("n", "s", function()
-	MiniJump2d.start()
+	jump2d.start()
 end, { desc = "Jump" })
 vim.keymap.set("n", "S", function()
-	MiniJump2d.start(MiniJump2d.builtin_opts.word_start)
+	jump2d.start(jump2d.builtin_opts.word_start)
 end, { desc = "Jump (word start)" })
+vim.keymap.set("n", "<leader>jl", function()
+	jump2d.start(jump2d.builtin_opts.line_start)
+end, { desc = "Jump (line start)" })
+vim.keymap.set("n", "<leader>jc", function()
+	jump2d.start(jump2d.builtin_opts.single_character)
+end, { desc = "Jump (typed character)" })
 
 -- ── mini.cursorword (illuminate replacement) ──────────────────────────
 require("mini.cursorword").setup()
@@ -112,6 +142,7 @@ miniclue.setup({
 		{ mode = "n", keys = "<leader>E", desc = "Yazi cwd" },
 		{ mode = "n", keys = "<leader>f", desc = "+find" },
 		{ mode = "n", keys = "<leader>g", desc = "+git" },
+		{ mode = "n", keys = "<leader>j", desc = "+jump" },
 		{ mode = "n", keys = "<leader>l", desc = "+lsp" },
 		{ mode = "n", keys = "<leader>p", desc = "+yanky" },
 		{ mode = "n", keys = "<leader>q", desc = "+quickfix/session" },
@@ -123,18 +154,20 @@ miniclue.setup({
 })
 
 -- ── mini.pick + mini.extra ────────────────────────────────────────────
-require("mini.pick").setup({
+local mini_pick = require("mini.pick")
+local min_side_preview_columns = 68
+mini_pick.setup({
 	mappings = {
-		-- We'll keep an always-on side preview; disable the built-in preview view
-		-- which replaces the match list.
-		toggle_preview = "",
+		move_down = "<C-j>",
+		move_up = "<C-k>",
 	},
 	window = {
 		config = function()
 			local height = math.floor(0.618 * vim.o.lines)
-			local width = math.floor(0.46 * vim.o.columns)
+			local side_preview = vim.o.columns >= min_side_preview_columns
+			local width = math.floor((side_preview and 0.46 or 0.86) * vim.o.columns)
 			local gap = 2
-			local total = (2 * width) + gap
+			local total = side_preview and (2 * width) + gap or width
 			return {
 				relative = "editor",
 				anchor = "NW",
@@ -150,133 +183,82 @@ require("mini.pick").setup({
 
 require("mini.extra").setup() -- registers extra pickers into :Pick
 
--- Always-on side preview for mini.pick (list + preview at the same time)
-do
-	local aug = vim.api.nvim_create_augroup("nvim_min_minipick_side_preview", { clear = true })
-
-	local function close_preview(main_buf)
-		if main_buf == nil or main_buf == 0 then
-			return
-		end
-		local win = vim.b[main_buf].nvim_min_minipick_preview_win
-		local buf = vim.b[main_buf].nvim_min_minipick_preview_buf
-		vim.b[main_buf].nvim_min_minipick_preview_win = nil
-		vim.b[main_buf].nvim_min_minipick_preview_buf = nil
-		if type(win) == "number" and vim.api.nvim_win_is_valid(win) then
-			pcall(vim.api.nvim_win_close, win, true)
-		end
-		if type(buf) == "number" and vim.api.nvim_buf_is_valid(buf) then
-			pcall(vim.api.nvim_buf_delete, buf, { force = true })
-		end
-	end
-
-	local function render_preview(main_buf)
-		local pick = require("mini.pick")
-		if not pick.is_picker_active() then
-			return
-		end
-		local win = vim.b[main_buf].nvim_min_minipick_preview_win
-		local buf = vim.b[main_buf].nvim_min_minipick_preview_buf
-		if type(win) ~= "number" or not vim.api.nvim_win_is_valid(win) then
-			return
-		end
-		if type(buf) ~= "number" or not vim.api.nvim_buf_is_valid(buf) then
+-- Refresh the preview when MiniPick renders matches, including async grep results.
+vim.api.nvim_create_autocmd("User", {
+	group = vim.api.nvim_create_augroup("nvim_min_pick_preview", { clear = true }),
+	pattern = "MiniPickStart",
+	callback = function()
+		local state = mini_pick.get_picker_state()
+		if not state or vim.o.columns < min_side_preview_columns then
 			return
 		end
 
-		local matches = pick.get_picker_matches()
-		local cur = matches and matches.current or nil
-		if cur == nil then
-			return
+		local main_win, main_buf = state.windows.main, state.buffers.main
+		local config = vim.api.nvim_win_get_config(main_win)
+		local preview = mini_pick.get_picker_opts().source.preview
+
+		local function new_preview_buffer()
+			local buf = vim.api.nvim_create_buf(false, true)
+			vim.bo[buf].bufhidden = "wipe"
+			return buf
 		end
-		pick.default_preview(buf, cur, { line_position = "top" })
-	end
 
-	vim.api.nvim_create_autocmd("User", {
-		group = aug,
-		pattern = "MiniPickStart",
-		callback = function()
-			local pick = require("mini.pick")
-			local st = pick.get_picker_state()
-			if st == nil then
+		local preview_win = vim.api.nvim_open_win(new_preview_buffer(), false, {
+			relative = "win",
+			win = main_win,
+			row = -1,
+			col = config.width + 1,
+			width = config.width,
+			height = config.height,
+			border = "rounded",
+			style = "minimal",
+			focusable = false,
+			zindex = config.zindex,
+		})
+		vim.wo[preview_win].winhighlight = "NormalFloat:MiniPickNormal,FloatBorder:MiniPickBorder"
+
+		local last_item, pending
+		local function schedule_preview()
+			if pending then
 				return
 			end
-
-			local main_win = st.windows.main
-			local main_buf = st.buffers.main
-			if main_win == nil or main_buf == nil then
-				return
-			end
-			if not vim.api.nvim_win_is_valid(main_win) or not vim.api.nvim_buf_is_valid(main_buf) then
-				return
-			end
-
-			close_preview(main_buf)
-
-			local cfg = vim.api.nvim_win_get_config(main_win)
-			if cfg.relative ~= "editor" then
-				return
-			end
-
-			local col = tonumber(type(cfg.col) == "number" and cfg.col or cfg.col[false]) or 0
-			local row = tonumber(type(cfg.row) == "number" and cfg.row or cfg.row[false]) or 0
-
-			local gap = 2
-			local preview_col = col + cfg.width + gap
-			local preview_width = math.min(cfg.width, vim.o.columns - preview_col - 2)
-			if preview_width < 20 then
-				return
-			end
-
-			local pbuf = vim.api.nvim_create_buf(false, true)
-			vim.bo[pbuf].bufhidden = "wipe"
-
-			local pwin = vim.api.nvim_open_win(pbuf, false, {
-				relative = "editor",
-				anchor = "NW",
-				row = row,
-				col = preview_col,
-				width = preview_width,
-				height = cfg.height,
-				border = "rounded",
-				style = "minimal",
-				zindex = (cfg.zindex or 251) - 1,
-			})
-
-			vim.api.nvim_set_option_value(
-				"winhl",
-				"NormalFloat:MiniPickNormal,FloatBorder:MiniPickBorder",
-				{ scope = "local", win = pwin }
-			)
-			vim.wo[pwin].wrap = false
-			vim.wo[pwin].signcolumn = "no"
-
-			vim.b[main_buf].nvim_min_minipick_preview_win = pwin
-			vim.b[main_buf].nvim_min_minipick_preview_buf = pbuf
-
-			vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-				group = aug,
-				buffer = main_buf,
-				callback = function()
-					render_preview(main_buf)
-				end,
-			})
-
-			vim.api.nvim_create_autocmd("User", {
-				group = aug,
-				pattern = "MiniPickStop",
-				once = true,
-				callback = function()
-					close_preview(main_buf)
-				end,
-			})
-
+			pending = true
 			vim.schedule(function()
-				render_preview(main_buf)
+				pending = false
+				if not vim.api.nvim_win_is_valid(preview_win) then
+					return
+				end
+				local matches = mini_pick.get_picker_matches()
+				local item = matches and matches.current
+				if rawequal(item, last_item) then
+					return
+				end
+				last_item = item
+
+				local buf = new_preview_buffer()
+				vim.api.nvim_win_set_buf(preview_win, buf)
+				if item ~= nil then
+					-- Relative file and grep paths are resolved in the picker's cwd.
+					vim.api.nvim_win_call(main_win, function()
+						preview(buf, item)
+					end)
+				end
 			end)
-		end,
-	})
-end
+		end
+
+		vim.api.nvim_buf_attach(main_buf, false, { on_lines = schedule_preview })
+		vim.api.nvim_create_autocmd("User", {
+			pattern = "MiniPickStop",
+			once = true,
+			callback = function()
+				if vim.api.nvim_win_is_valid(preview_win) then
+					vim.api.nvim_win_close(preview_win, true)
+				end
+			end,
+		})
+		schedule_preview()
+	end,
+})
 
 -- ── mini.pick: keymaps + custom pickers ───────────────────────────────
 do

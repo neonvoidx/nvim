@@ -13,10 +13,11 @@ map("n", "<C-S-k>", require("smart-splits").resize_up)
 map("n", "<C-S-l>", require("smart-splits").resize_right)
 
 -- ── yazi ──────────────────────────────────────────────────────────────
+-- Let Yazi handle local directories and keep netrw available for remote paths.
+vim.g.loaded_nvim_dir_plugin = true
+vim.cmd.packadd("netrw") -- Yazi clears netrw's local directory autocmds during setup.
 require("yazi").setup({
 	open_for_directories = true,
-	disable_netrw = true,
-	show_help = "<f1>",
 	floating_window_scaling_factor = 0.80,
 })
 
