@@ -27,3 +27,20 @@ end, { desc = "Yazi" })
 map("n", "<leader>E", function()
 	require("yazi").yazi(nil, vim.fn.getcwd())
 end, { desc = "Yazi cwd" })
+
+map("n", "<leader>gg", function()
+	local cwd = vim.fn.getcwd()
+	vim.cmd.tabnew()
+	local buf = vim.api.nvim_get_current_buf()
+	vim.bo[buf].bufhidden = "wipe"
+	vim.fn.jobstart({ "lazygit" }, {
+		cwd = cwd,
+		term = true,
+		on_exit = function(_, status)
+			if status == 0 and vim.api.nvim_buf_is_valid(buf) then
+				vim.api.nvim_buf_delete(buf, { force = true })
+			end
+		end,
+	})
+	vim.cmd.startinsert()
+end, { desc = "Lazygit" })

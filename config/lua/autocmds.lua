@@ -171,7 +171,7 @@ vim.api.nvim_create_autocmd({ "BufWritePre" }, {
 	end,
 })
 
--- Relative line numbers: off in insert, on elsewhere
+-- Hide relative line numbers in insert mode, then restore the window setting.
 local numtog = augroup("NumberToggle")
 vim.api.nvim_create_autocmd({ "InsertEnter" }, {
 	group = numtog,
@@ -180,6 +180,7 @@ vim.api.nvim_create_autocmd({ "InsertEnter" }, {
 		if vim.bo.filetype == "oil" then
 			return
 		end
+		vim.w.relativenumber_before_insert = vim.wo.relativenumber
 		vim.wo.relativenumber = false
 	end,
 })
@@ -187,10 +188,11 @@ vim.api.nvim_create_autocmd({ "InsertLeave" }, {
 	group = numtog,
 	pattern = "*",
 	callback = function()
-		if vim.bo.filetype == "oil" then
-			return
+		local previous = vim.w.relativenumber_before_insert
+		if previous ~= nil then
+			vim.wo.relativenumber = previous
+			vim.w.relativenumber_before_insert = nil
 		end
-		vim.wo.relativenumber = true
 	end,
 })
 
@@ -203,5 +205,3 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 		pcall(vim.hl.hl_op, { higroup = "IncSearch", timeout = 150 })
 	end,
 })
-
-

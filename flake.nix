@@ -103,6 +103,7 @@
             fd
             ripgrep
             git
+            lazygit
           ];
 
           nvim = pkgs.wrapNeovim neovim013 {

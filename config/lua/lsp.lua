@@ -221,11 +221,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "<leader>cS", vim.lsp.buf.workspace_symbol, e("Workspace symbols"))
 		map("n", "<leader>li", "<cmd>checkhealth lsp<cr>", e("LSP Info"))
 		map("n", "<leader>lr", "<cmd>lsp restart<cr>", e("LSP Restart"))
-		map("n", "<leader>lI", function()
+		local function toggle_inlay_hints()
 			local enabled = not vim.lsp.inlay_hint.is_enabled({})
 			vim.lsp.inlay_hint.enable(enabled)
 			vim.g.inlay_hints_manually_disabled = not enabled
 			vim.notify("Inlay hints: " .. (enabled and "on" or "off"))
-		end, e("Toggle inlay hints"))
+		end
+		map("n", "<leader>lI", toggle_inlay_hints, e("Toggle inlay hints"))
+		map("n", "<leader>uh", toggle_inlay_hints, e("Toggle inlay hints"))
 	end,
 })

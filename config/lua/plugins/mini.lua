@@ -320,6 +320,7 @@ do
 	end, { desc = "Find Config File" })
 	map("n", "<leader>'", pick_buffers_pinned, { desc = "Buffers" })
 	map("n", "<leader>fb", pick_buffers_pinned, { desc = "Buffers" })
+	map("n", "<leader>bc", pick_buffers_pinned, { desc = "Pick buffer" })
 	map("n", "<leader>fr", function()
 		extra.oldfiles()
 	end, { desc = "Recent" })
@@ -364,6 +365,14 @@ do
 	end, { desc = "Command History" })
 
 	-- misc pickers
+	map("n", '<leader>s"', extra.registers, { desc = "Registers" })
+	map("n", "<leader>sC", extra.commands, { desc = "Commands" })
+	map("n", "<leader>sH", extra.hl_groups, { desc = "Highlights" })
+	map("n", "<leader>sM", extra.manpages, { desc = "Man pages" })
+	map("n", "<leader>uC", extra.colorschemes, { desc = "Colorschemes" })
+	map("n", "<leader>sl", function()
+		extra.list({ scope = "location" })
+	end, { desc = "Location list" })
 	map("n", "<leader>sb", function()
 		extra.buf_lines({ scope = "all" })
 	end, { desc = "Buffer Lines" })

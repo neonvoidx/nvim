@@ -102,6 +102,37 @@ map("n", "zv", "zMzvzz", { desc = "Close all folds except the current one" })
 map("n", "zj", "zcjzOzz", { desc = "Close current fold when open. Always open next fold." })
 
 -- UI helpers
+map("n", "<leader>uw", "<cmd>setlocal wrap!<cr>", { desc = "Toggle wrap" })
+map("n", "<leader>us", "<cmd>setlocal spell!<cr>", { desc = "Toggle spelling" })
+map("n", "<leader>uL", "<cmd>setlocal relativenumber!<cr>", { desc = "Toggle relative line numbers" })
+map("n", "<leader>ul", function()
+	if vim.wo.number or vim.wo.relativenumber then
+		vim.w.line_numbers = { vim.wo.number, vim.wo.relativenumber }
+		vim.wo.number, vim.wo.relativenumber = false, false
+	else
+		local numbers = vim.w.line_numbers or { true, false }
+		vim.wo.number, vim.wo.relativenumber = numbers[1], numbers[2]
+	end
+end, { desc = "Toggle line numbers" })
+map("n", "<leader>uc", function()
+	if vim.wo.conceallevel > 0 then
+		vim.w.previous_conceallevel = vim.wo.conceallevel
+		vim.wo.conceallevel = 0
+	else
+		vim.wo.conceallevel = vim.w.previous_conceallevel or 1
+	end
+end, { desc = "Toggle conceal" })
+map("n", "<leader>ud", function()
+	vim.diagnostic.enable(not vim.diagnostic.is_enabled())
+end, { desc = "Toggle diagnostics" })
+map("n", "<leader>uT", function()
+	local buf = vim.api.nvim_get_current_buf()
+	if vim.treesitter.highlighter.active[buf] then
+		vim.treesitter.stop(buf)
+	elseif not pcall(vim.treesitter.start, buf) then
+		vim.notify("No Tree-sitter parser for this buffer", vim.log.levels.WARN)
+	end
+end, { desc = "Toggle Tree-sitter highlighting" })
 map("n", "<leader>uR", "<cmd>restart<cr>", { desc = "Restart UI" })
 map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
 map("n", "<leader>uI", "<cmd>InspectTree<cr>", { desc = "Inspect Tree" })
@@ -151,6 +182,14 @@ map("n", "<leader>xx", function()
 	end
 	vim.diagnostic.setloclist({ open = true })
 end, { desc = "Buffer diagnostics" })
+
+map("n", "<leader>qq", function()
+	if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+		vim.cmd.cclose()
+	else
+		vim.cmd.copen()
+	end
+end, { desc = "Toggle quickfix" })
 
 map("n", "<leader>xv", function()
 	local wrapped = vim.diagnostic.config().virtual_lines ~= false
